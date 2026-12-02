@@ -1,1 +1,219 @@
 
+/* ========================================
+   1. НАЛАШТУВАННЯ
+   ======================================== */
+
+:root {
+  --font-main: 'Inter', sans-serif;
+
+  --color-background: #FFFFFF;
+  --color-text: #1C1C1C;
+  --color-heading: #0041A5;
+  --color-divider: #E5E5E5;
+  --color-muted: #999999;
+
+  --content-width: 1200px;
+}
+
+
+/* ========================================
+   2. БАЗОВІ СТИЛІ
+   ======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dashboard {
+  width: min(var(--content-width), calc(100% - 80px));
+  margin: 0 auto;
+  padding: 45px 0;
+}
+
+
+/* ========================================
+   3. ДАТА І ЧАС
+   ======================================== */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 45px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+#current-date {
+  font-weight: 600;
+}
+
+.date-separator {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+
+/* ========================================
+   4. ОСНОВНЕ РОЗТАШУВАННЯ
+   ======================================== */
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr;
+  gap: 70px;
+  align-items: start;
+}
+
+.clock-section {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 20px;
+}
+
+#clock-container {
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#clock-placeholder {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+
+/* ========================================
+   5. ПРАВА КОЛОНКА
+   ======================================== */
+
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.content-block h2 {
+  margin: 0 0 16px;
+  color: var(--color-heading);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-message {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+
+/* ========================================
+   6. ДОДАВАННЯ ЗАВДАННЯ
+   ======================================== */
+
+.add-task {
+  margin-top: -18px;
+}
+
+.add-task input {
+  width: 100%;
+  padding: 9px 0;
+  border: none;
+  border-bottom: 1px solid var(--color-divider);
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.add-task input:focus {
+  border-bottom-color: var(--color-heading);
+}
+
+.add-task input::placeholder {
+  color: var(--color-muted);
+}
+
+
+/* ========================================
+   7. ПРОЄКТИ
+   ======================================== */
+
+.projects-section {
+  margin-top: 8px;
+}
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.project-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--color-divider);
+}
+
+
+/* ========================================
+   8. ЗАВДАННЯ: СТАНИ
+   ======================================== */
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.task-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--color-heading);
+  flex-shrink: 0;
+}
+
+.task-item.completed {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.task-time {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* ========================================
+   9. ПРОЄКТИ: ТЕКСТ
+   ======================================== */
+
+.project-item {
+  color: var(--color-text);
+  font-size: 14px;
+}
+
