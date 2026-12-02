@@ -94,33 +94,62 @@ function getEventGroups(events) {
    4. ВІДОБРАЖЕННЯ ПОДІЙ
    ======================================== */
 
+
 function renderEventSectors() {
   const groups = getEventGroups(calendarEvents);
 
   return groups.map(group => {
     const event = group[0];
-
     const startAngle = timeToAngle(event.start);
     const endAngle = timeToAngle(event.end);
-
-    // Кількість одночасних подій
-    const count = group.length;
 
     return group.map((item, index) => {
       const outerRadius = CLOCK.radius - index * 48;
       const innerRadius = outerRadius - 42;
 
-      return createSector(
-        startAngle,
-        endAngle,
-        innerRadius,
-        outerRadius,
-        item.color || '#8DCEF3'
-      );
+      // Текст розташовується вздовж середини сектора
+      const textRadius = (innerRadius + outerRadius) / 2;
+      const middleAngle = startAngle +
+        (((endAngle - startAngle + 360) % 360) / 2);
+
+      const textPoint = clockPoint(middleAngle, textRadius);
+
+      const start = item.start.toLocaleTimeString('uk-UA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: CONFIG.timezone
+      });
+
+      const end = item.end.toLocaleTimeString('uk-UA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: CONFIG.timezone
+      });
+
+      const text = `${item.title} · ${start}–${end}`;
+
+      return `
+        ${createSector(
+          startAngle,
+          endAngle,
+          innerRadius,
+          outerRadius,
+          item.color || '#8DCEF3'
+        )}
+
+        <text
+          fill="#1C1C1C"
+          font-size="10"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          transform="translate(${textPoint.x}, ${textPoint.y}) rotate(${middleAngle + 90})"
+        >
+          <textPath>${escapeClockText(text)}</textPath>
+        </text>
+      `;
     }).join('');
   }).join('');
 }
-
 
 /* ========================================
    5. НАЗВИ ПОДІЙ
