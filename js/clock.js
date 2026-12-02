@@ -89,6 +89,33 @@ function getEventGroups(events) {
 }
 
 
+/* ========================================
+   ТРАЄКТОРІЇ ТЕКСТУ ПОДІЙ
+   ======================================== */
+
+function createEventTextPath(id, startAngle, endAngle, radius) {
+  const start = clockPoint(startAngle, radius);
+  const end = clockPoint(endAngle, radius);
+
+  let angleLength = (endAngle - startAngle + 360) % 360;
+
+  if (angleLength === 0) return '';
+
+  const largeArc = angleLength > 180 ? 1 : 0;
+
+  return `
+    <path
+      id="${id}"
+      d="
+        M ${start.x} ${start.y}
+        A ${radius} ${radius}
+        0 ${largeArc} 1
+        ${end.x} ${end.y}
+      "
+      fill="none"
+    />
+  `;
+}
 
 /* ========================================
    4. ВІДОБРАЖЕННЯ ПОДІЙ
@@ -97,39 +124,43 @@ function getEventGroups(events) {
 function renderEventSectors() {
   const groups = getEventGroups(calendarEvents);
 
-  return groups.map((group, groupIndex) => {
+  let definitions = '';
+  let sectors = '';
+  let labels = '';
+
+  groups.forEach((group, groupIndex) => {
     const event = group[0];
 
     const startAngle = timeToAngle(event.start);
     const endAngle = timeToAngle(event.end);
 
-    // Кутова довжина сектора
     let angleLength = (endAngle - startAngle + 360) % 360;
 
-    // Не показуємо некоректні або нульові сектори
-    if (angleLength === 0) return '';
+    if (angleLength === 0) return;
 
-    return group.map((item, index) => {
-      // Для одночасних подій використовуємо окремі кільця
+    group.forEach((item, index) => {
       const outerRadius = CLOCK.radius - index * 48;
       const innerRadius = outerRadius - 42;
       const textRadius = (innerRadius + outerRadius) / 2;
 
-      const start = clockPoint(startAngle, textRadius);
-      const end = clockPoint(startAngle + angleLength, textRadius);
+      const pathId = `event-text-${groupIndex}-${index}`;
 
-      const largeArc = angleLength > 180 ? 1 : 0;
+      // Кольоровий сектор
+      sectors += createSector(
+        startAngle,
+        startAngle + angleLength,
+        innerRadius,
+        outerRadius,
+        item.color || '#8DCEF3'
+      );
 
-      // Унікальний ID траєкторії для кожної події
-      const pathId = `event-path-${groupIndex}-${index}`;
-
-      // Траєкторія тексту всередині сектора
-      const textPath = `
-        M ${start.x} ${start.y}
-        A ${textRadius} ${textRadius}
-        0 ${largeArc} 1
-        ${end.x} ${end.y}
-      `;
+      // Траєкторія тексту
+      definitions += createEventTextPath(
+        pathId,
+        startAngle,
+        startAngle + angleLength,
+        textRadius
+      );
 
       const startTime = item.start.toLocaleTimeString('uk-UA', {
         hour: '2-digit',
@@ -143,37 +174,16 @@ function renderEventSectors() {
         timeZone: CONFIG.timezone
       });
 
-      // Назва і час у двох рядках
-      const title = escapeClockText(item.title);
-      const time = `${startTime}–${endTime}`;
-
-      return `
-        ${createSector(
-          startAngle,
-          startAngle + angleLength,
-          innerRadius,
-          outerRadius,
-          item.color || '#8DCEF3'
-        )}
-
-        <defs>
-          <path
-            id="${pathId}"
-            d="${textPath}"
-            fill="none"
-          />
-        </defs>
-
+      // Два рядки тексту на одній траєкторії
+      labels += `
         <text
           fill="#1C1C1C"
           font-size="10"
           text-anchor="middle"
         >
-          <textPath
-            href="#${pathId}"
-            startOffset="50%"
-            dy="-2"
-          >${title}</textPath>
+          <textPath href="#${pathId}" startOffset="50%">
+            ${escapeClockText(item.title)}
+          </textPath>
         </text>
 
         <text
@@ -181,16 +191,23 @@ function renderEventSectors() {
           font-size="9"
           text-anchor="middle"
         >
-          <textPath
-            href="#${pathId}"
-            startOffset="50%"
-            dy="11"
-          >${time}</textPath>
+          <textPath href="#${pathId}" startOffset="50%" dy="11">
+            ${startTime}–${endTime}
+          </textPath>
         </text>
       `;
-    }).join('');
-  }).join('');
+    });
+  });
+
+  return `
+    <defs>
+      ${definitions}
+    </defs>
+    ${sectors}
+    ${labels}
+  `;
 }
+
 
 
 /* ========================================
