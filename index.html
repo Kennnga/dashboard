@@ -1,1 +1,93 @@
 
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+
+  <title>Dashboard</title>
+
+  <!-- Шрифт -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Стилі -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="dashboard">
+
+    <!-- Поточна дата і час -->
+    <header class="top-bar">
+      <div id="current-time">--:--</div>
+      <div class="date-separator">|</div>
+      <div id="current-date">Завантаження...</div>
+    </header>
+
+    <!-- Основна частина -->
+    <div class="main-layout">
+
+      <!-- Ліва колонка: годинник -->
+      <section class="clock-section">
+        <div id="clock-container">
+          <!-- SVG-годинник буде створено через JavaScript -->
+          <div id="clock-placeholder">Годинник</div>
+        </div>
+      </section>
+
+      <!-- Права колонка -->
+      <section class="content-section">
+
+        <!-- Завдання на сьогодні -->
+        <section class="content-block">
+          <h2>Сьогодні</h2>
+          <div id="today-tasks" class="task-list">
+            <p class="empty-message">Завдання з'являться після підключення Google Tasks</p>
+          </div>
+        </section>
+
+        <!-- Завдання без дати -->
+        <section class="content-block">
+          <h2>Без дати</h2>
+          <div id="undated-tasks" class="task-list">
+            <p class="empty-message">Немає завдань</p>
+          </div>
+        </section>
+
+        <!-- Додавання завдання -->
+        <div class="add-task">
+          <input
+            type="text"
+            id="new-task"
+            placeholder="Додати завдання..."
+            aria-label="Нове завдання"
+          >
+        </div>
+
+        <!-- Проєкти -->
+        <section class="content-block projects-section">
+          <div id="work-projects" class="project-list"></div>
+
+          <div class="project-divider"></div>
+
+          <div id="personal-projects" class="project-list"></div>
+        </section>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- JavaScript -->
+  <script src="js/config.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
+
