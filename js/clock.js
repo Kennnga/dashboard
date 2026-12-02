@@ -95,61 +95,109 @@ function getEventGroups(events) {
    ======================================== */
 
 
+
+/* ========================================
+   4. ВІДОБРАЖЕННЯ ПОДІЙ
+   ======================================== */
+
 function renderEventSectors() {
   const groups = getEventGroups(calendarEvents);
 
-  return groups.map(group => {
+  return groups.map((group, groupIndex) => {
     const event = group[0];
+
     const startAngle = timeToAngle(event.start);
     const endAngle = timeToAngle(event.end);
 
+    // Кутова довжина сектора
+    let angleLength = (endAngle - startAngle + 360) % 360;
+
+    // Не показуємо некоректні або нульові сектори
+    if (angleLength === 0) return '';
+
     return group.map((item, index) => {
+      // Для одночасних подій використовуємо окремі кільця
       const outerRadius = CLOCK.radius - index * 48;
       const innerRadius = outerRadius - 42;
-
-      // Текст розташовується вздовж середини сектора
       const textRadius = (innerRadius + outerRadius) / 2;
-      const middleAngle = startAngle +
-        (((endAngle - startAngle + 360) % 360) / 2);
 
-      const textPoint = clockPoint(middleAngle, textRadius);
+      const start = clockPoint(startAngle, textRadius);
+      const end = clockPoint(startAngle + angleLength, textRadius);
 
-      const start = item.start.toLocaleTimeString('uk-UA', {
+      const largeArc = angleLength > 180 ? 1 : 0;
+
+      // Унікальний ID траєкторії для кожної події
+      const pathId = `event-path-${groupIndex}-${index}`;
+
+      // Траєкторія тексту всередині сектора
+      const textPath = `
+        M ${start.x} ${start.y}
+        A ${textRadius} ${textRadius}
+        0 ${largeArc} 1
+        ${end.x} ${end.y}
+      `;
+
+      const startTime = item.start.toLocaleTimeString('uk-UA', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: CONFIG.timezone
       });
 
-      const end = item.end.toLocaleTimeString('uk-UA', {
+      const endTime = item.end.toLocaleTimeString('uk-UA', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: CONFIG.timezone
       });
 
-      const text = `${item.title} · ${start}–${end}`;
+      // Назва і час у двох рядках
+      const title = escapeClockText(item.title);
+      const time = `${startTime}–${endTime}`;
 
       return `
         ${createSector(
           startAngle,
-          endAngle,
+          startAngle + angleLength,
           innerRadius,
           outerRadius,
           item.color || '#8DCEF3'
         )}
 
+        <defs>
+          <path
+            id="${pathId}"
+            d="${textPath}"
+            fill="none"
+          />
+        </defs>
+
         <text
           fill="#1C1C1C"
           font-size="10"
           text-anchor="middle"
-          dominant-baseline="middle"
-          transform="translate(${textPoint.x}, ${textPoint.y}) rotate(${middleAngle + 90})"
         >
-          <textPath>${escapeClockText(text)}</textPath>
+          <textPath
+            href="#${pathId}"
+            startOffset="50%"
+            dy="-2"
+          >${title}</textPath>
+        </text>
+
+        <text
+          fill="#1C1C1C"
+          font-size="9"
+          text-anchor="middle"
+        >
+          <textPath
+            href="#${pathId}"
+            startOffset="50%"
+            dy="11"
+          >${time}</textPath>
         </text>
       `;
     }).join('');
   }).join('');
 }
+
 
 /* ========================================
    5. НАЗВИ ПОДІЙ
